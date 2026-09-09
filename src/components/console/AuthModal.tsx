@@ -141,7 +141,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
             <Info className="w-4 h-4 text-[#D48B28] shrink-0 mt-0.5" />
             <div className="text-[11.5px] text-[#7E8B9F] leading-relaxed">
               <span className="font-semibold text-[#8A5B20]">Configuration ready: </span>
-              Supabase SDK is installed and configured. When you provide your keys in the environment (<code className="font-mono text-[10.5px] bg-white/70 px-1 py-0.5 rounded border border-[#ECD9BF]">VITE_SUPABASE_URL</code> & <code className="font-mono text-[10.5px] bg-white/70 px-1 py-0.5 rounded border border-[#ECD9BF]">VITE_SUPABASE_ANON_KEY</code>), live authentication and storage activate automatically.
+              Supabase SDK is installed and configured. When you provide your keys in your hosting environment (e.g. <code className="font-mono text-[10.5px] bg-white/70 px-1 py-0.5 rounded border border-[#ECD9BF]">VITE_SUPABASE_URL</code> or <code className="font-mono text-[10.5px] bg-white/70 px-1 py-0.5 rounded border border-[#ECD9BF]">SUPABASE_URL</code>), live authentication and storage activate automatically.
             </div>
           </div>
         )}

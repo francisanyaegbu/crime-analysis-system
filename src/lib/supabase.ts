@@ -21,10 +21,18 @@ export function normalizeSupabaseUrl(rawUrl: string): string {
   }
 }
 
-// Retrieve Supabase credentials from client-side environment variables
-const rawSupabaseUrl = (import.meta.env.VITE_SUPABASE_URL || '').trim();
+// Retrieve Supabase credentials from client-side environment variables (supports both VITE_ and standard prefix)
+const rawSupabaseUrl = (
+  import.meta.env.VITE_SUPABASE_URL ||
+  import.meta.env.SUPABASE_URL ||
+  ''
+).trim();
 export const supabaseUrl = normalizeSupabaseUrl(rawSupabaseUrl);
-export const supabaseAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim();
+export const supabaseAnonKey = (
+  import.meta.env.VITE_SUPABASE_ANON_KEY ||
+  import.meta.env.SUPABASE_ANON_KEY ||
+  ''
+).trim();
 
 export const isSupabaseConfigured = Boolean(
   supabaseUrl && 
@@ -64,14 +72,14 @@ export const supabase = client;
 
 export async function signInWithEmail(email: string, password: string) {
   if (!isSupabaseConfigured) {
-    throw new Error('Supabase is not configured yet. Please provide VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in your environment settings.');
+    throw new Error('Supabase is not configured yet. Please provide VITE_SUPABASE_URL (or SUPABASE_URL) and VITE_SUPABASE_ANON_KEY (or SUPABASE_ANON_KEY) in your environment settings.');
   }
   return await supabase.auth.signInWithPassword({ email, password });
 }
 
 export async function signUpWithEmail(email: string, password: string, metadata?: { full_name?: string; role?: string }) {
   if (!isSupabaseConfigured) {
-    throw new Error('Supabase is not configured yet. Please provide VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in your environment settings.');
+    throw new Error('Supabase is not configured yet. Please provide VITE_SUPABASE_URL (or SUPABASE_URL) and VITE_SUPABASE_ANON_KEY (or SUPABASE_ANON_KEY) in your environment settings.');
   }
   return await supabase.auth.signUp({
     email,
@@ -121,7 +129,7 @@ export async function uploadEvidenceFile(
   bucket: string = 'evidence-files'
 ): Promise<StorageUploadResult> {
   if (!isSupabaseConfigured) {
-    throw new Error('Supabase Storage is not configured yet. Please provide VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.');
+    throw new Error('Supabase Storage is not configured yet. Please provide VITE_SUPABASE_URL (or SUPABASE_URL) and VITE_SUPABASE_ANON_KEY (or SUPABASE_ANON_KEY).');
   }
 
   const { data, error } = await supabase.storage.from(bucket).upload(path, file, {
