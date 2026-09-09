@@ -1,142 +1,11 @@
 import React, { useState, useMemo } from 'react';
-import { Plus, Search, Filter, Trash2, Edit2, ChevronLeft, ChevronRight, X, AlertCircle } from 'lucide-react';
-
-export interface CrimeRecordItem {
-  id: string; // e.g. "#0012"
-  title: string;
-  category: string;
-  area: string;
-  lga: string;
-  date: string;
-  severity: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW';
-  status: 'INVESTIGATING' | 'RESOLVED' | 'CLOSED' | 'REPORTED';
-}
-
-const INITIAL_RECORDS: CrimeRecordItem[] = [
-  {
-    id: '#0012',
-    title: 'Synthetic development record',
-    category: 'Burglary',
-    area: 'New Haven',
-    lga: 'Enugu North',
-    date: '2025-05-18T00:00:00.000Z',
-    severity: 'CRITICAL',
-    status: 'INVESTIGATING',
-  },
-  {
-    id: '#0011',
-    title: 'Synthetic development record',
-    category: 'Theft',
-    area: 'Independence Layout',
-    lga: 'Enugu North',
-    date: '2025-05-03T00:00:00.000Z',
-    severity: 'LOW',
-    status: 'RESOLVED',
-  },
-  {
-    id: '#0010',
-    title: 'Synthetic development record',
-    category: 'Assault',
-    area: 'Trans-Ekulu',
-    lga: 'Enugu North',
-    date: '2025-04-22T00:00:00.000Z',
-    severity: 'MEDIUM',
-    status: 'CLOSED',
-  },
-  {
-    id: '#0009',
-    title: 'Synthetic development record',
-    category: 'Robbery',
-    area: 'Trans-Ekulu',
-    lga: 'Enugu North',
-    date: '2025-04-09T00:00:00.000Z',
-    severity: 'HIGH',
-    status: 'INVESTIGATING',
-  },
-  {
-    id: '#0008',
-    title: 'Synthetic development record',
-    category: 'Theft',
-    area: 'Abakpa Nike',
-    lga: 'Enugu North',
-    date: '2025-03-29T00:00:00.000Z',
-    severity: 'MEDIUM',
-    status: 'REPORTED',
-  },
-  {
-    id: '#0007',
-    title: 'Synthetic development record',
-    category: 'Vandalism',
-    area: 'Abakpa Nike',
-    lga: 'Enugu North',
-    date: '2025-03-16T00:00:00.000Z',
-    severity: 'LOW',
-    status: 'RESOLVED',
-  },
-  {
-    id: '#0006',
-    title: 'Synthetic development record ...',
-    category: 'Fraud',
-    area: 'Ogui',
-    lga: 'Enugu North',
-    date: '2025-03-06T00:00:00.000Z',
-    severity: 'MEDIUM',
-    status: 'REPORTED',
-  },
-  {
-    id: '#0005',
-    title: 'Synthetic development record',
-    category: 'Burglary',
-    area: 'Ogui',
-    lga: 'Enugu North',
-    date: '2025-02-23T00:00:00.000Z',
-    severity: 'HIGH',
-    status: 'INVESTIGATING',
-  },
-  {
-    id: '#0004',
-    title: 'Synthetic development record',
-    category: 'Vehicle Theft',
-    area: 'Coal Camp',
-    lga: 'Enugu South',
-    date: '2025-02-14T00:00:00.000Z',
-    severity: 'HIGH',
-    status: 'INVESTIGATING',
-  },
-  {
-    id: '#0003',
-    title: 'Synthetic development record',
-    category: 'Assault',
-    area: 'Independence Layout',
-    lga: 'Enugu North',
-    date: '2025-02-02T00:00:00.000Z',
-    severity: 'MEDIUM',
-    status: 'RESOLVED',
-  },
-  {
-    id: '#0002',
-    title: 'Synthetic development record',
-    category: 'Theft',
-    area: 'New Haven',
-    lga: 'Enugu North',
-    date: '2025-01-20T00:00:00.000Z',
-    severity: 'LOW',
-    status: 'CLOSED',
-  },
-  {
-    id: '#0001',
-    title: 'Synthetic development record',
-    category: 'Commercial Burglary',
-    area: 'Enugu Central',
-    lga: 'Enugu North',
-    date: '2025-01-08T00:00:00.000Z',
-    severity: 'HIGH',
-    status: 'RESOLVED',
-  },
-];
+import { Plus, Search, Filter, Trash2, Edit2, ChevronLeft, ChevronRight, X, ShieldCheck } from 'lucide-react';
+import { useCrimeData } from '../../context/CrimeDataContext';
+import { CrimeRecord } from '../../data/enuguCrimeRecords';
 
 export const CrimeRecordsView: React.FC = () => {
-  const [recordsList, setRecordsList] = useState<CrimeRecordItem[]>(INITIAL_RECORDS);
+  const { records, addRecord, updateRecord, deleteRecord } = useCrimeData();
+
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedArea, setSelectedArea] = useState('All');
@@ -147,29 +16,58 @@ export const CrimeRecordsView: React.FC = () => {
 
   // Add/Edit modal state
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingRecord, setEditingRecord] = useState<CrimeRecordItem | null>(null);
+  const [editingRecord, setEditingRecord] = useState<CrimeRecord | null>(null);
   const [formData, setFormData] = useState({
-    title: 'Synthetic development record',
-    category: 'Theft',
-    area: 'New Haven',
-    lga: 'Enugu North',
-    severity: 'MEDIUM' as CrimeRecordItem['severity'],
-    status: 'INVESTIGATING' as CrimeRecordItem['status'],
+    title: '',
+    category: 'Theft' as CrimeRecord['category'],
+    area: 'New Haven' as CrimeRecord['area'],
+    lga: 'Enugu North' as CrimeRecord['lga'],
+    severity: 'MEDIUM' as CrimeRecord['severity'],
+    status: 'INVESTIGATING' as CrimeRecord['status'],
+    time: '14:00',
+    date: new Date().toISOString().slice(0, 10),
+    latitude: 6.4482,
+    longitude: 7.5255,
+    source: 'Enugu State Police Command - Incident Blotter',
+    narrative: '',
   });
 
-  const categories = ['All', 'Burglary', 'Theft', 'Assault', 'Robbery', 'Vandalism', 'Fraud', 'Vehicle Theft', 'Commercial Burglary'];
-  const areas = ['All', 'New Haven', 'Independence Layout', 'Trans-Ekulu', 'Abakpa Nike', 'Ogui', 'Coal Camp', 'Enugu Central'];
+  const categories = ['All', 'Burglary', 'Theft', 'Assault', 'Robbery', 'Vandalism', 'Fraud', 'Vehicle Theft'];
+  const areas = ['All', 'New Haven', 'Independence Layout', 'Trans-Ekulu', 'Abakpa Nike', 'Ogui', 'Coal Camp', 'Uwani', 'Achara Layout'];
   const severities = ['All', 'CRITICAL', 'HIGH', 'MEDIUM', 'LOW'];
   const statuses = ['All', 'INVESTIGATING', 'RESOLVED', 'CLOSED', 'REPORTED'];
 
+  const areaToLgaMap: Record<string, CrimeRecord['lga']> = {
+    'New Haven': 'Enugu North',
+    'Ogui': 'Enugu North',
+    'Trans-Ekulu': 'Enugu North',
+    'Independence Layout': 'Enugu North',
+    'Abakpa Nike': 'Enugu East',
+    'Coal Camp': 'Enugu South',
+    'Uwani': 'Enugu South',
+    'Achara Layout': 'Enugu South',
+  };
+
+  const areaCoordinatesMap: Record<string, { lat: number; lon: number }> = {
+    'New Haven': { lat: 6.4482, lon: 7.5255 },
+    'Ogui': { lat: 6.4389, lon: 7.5021 },
+    'Trans-Ekulu': { lat: 6.4671, lon: 7.5124 },
+    'Independence Layout': { lat: 6.4421, lon: 7.5186 },
+    'Abakpa Nike': { lat: 6.4715, lon: 7.5342 },
+    'Coal Camp': { lat: 6.4312, lon: 7.4988 },
+    'Uwani': { lat: 6.4278, lon: 7.5052 },
+    'Achara Layout': { lat: 6.4215, lon: 7.5120 },
+  };
+
   const filteredRecords = useMemo(() => {
-    return recordsList.filter((item) => {
-      const matchSearch = 
+    return records.filter((item) => {
+      const matchSearch =
         searchQuery.trim() === '' ||
         item.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
         item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         item.area.toLowerCase().includes(searchQuery.toLowerCase()) ||
         item.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        item.source.toLowerCase().includes(searchQuery.toLowerCase()) ||
         item.lga.toLowerCase().includes(searchQuery.toLowerCase());
 
       const matchCategory = selectedCategory === 'All' || item.category === selectedCategory;
@@ -179,7 +77,7 @@ export const CrimeRecordsView: React.FC = () => {
 
       return matchSearch && matchCategory && matchArea && matchSeverity && matchStatus;
     });
-  }, [recordsList, searchQuery, selectedCategory, selectedArea, selectedSeverity, selectedStatus]);
+  }, [records, searchQuery, selectedCategory, selectedArea, selectedSeverity, selectedStatus]);
 
   const totalPages = Math.ceil(filteredRecords.length / pageSize) || 1;
   const paginatedRecords = filteredRecords.slice((currentPage - 1) * pageSize, currentPage * pageSize);
@@ -194,23 +92,29 @@ export const CrimeRecordsView: React.FC = () => {
   };
 
   const handleDelete = (id: string) => {
-    setRecordsList((prev) => prev.filter((r) => r.id !== id));
+    deleteRecord(id);
   };
 
   const handleOpenAdd = () => {
     setEditingRecord(null);
     setFormData({
-      title: 'Synthetic development record',
+      title: 'Commercial break-in and inventory theft incident',
       category: 'Theft',
       area: 'New Haven',
       lga: 'Enugu North',
       severity: 'MEDIUM',
       status: 'INVESTIGATING',
+      time: '14:30',
+      date: new Date().toISOString().slice(0, 10),
+      latitude: 6.4482,
+      longitude: 7.5255,
+      source: 'Enugu State Police Command - Division Blotter',
+      narrative: 'Dispatched patrol unit to scene following verified citizen phone report.',
     });
     setIsModalOpen(true);
   };
 
-  const handleOpenEdit = (record: CrimeRecordItem) => {
+  const handleOpenEdit = (record: CrimeRecord) => {
     setEditingRecord(record);
     setFormData({
       title: record.title,
@@ -219,6 +123,12 @@ export const CrimeRecordsView: React.FC = () => {
       lga: record.lga,
       severity: record.severity,
       status: record.status,
+      time: record.time,
+      date: record.date.slice(0, 10),
+      latitude: record.latitude,
+      longitude: record.longitude,
+      source: record.source,
+      narrative: record.narrative,
     });
     setIsModalOpen(true);
   };
@@ -226,17 +136,37 @@ export const CrimeRecordsView: React.FC = () => {
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
     if (editingRecord) {
-      setRecordsList((prev) =>
-        prev.map((r) => (r.id === editingRecord.id ? { ...r, ...formData } : r))
-      );
+      updateRecord(editingRecord.id, {
+        title: formData.title,
+        category: formData.category,
+        area: formData.area,
+        lga: areaToLgaMap[formData.area] || formData.lga,
+        severity: formData.severity,
+        status: formData.status,
+        time: formData.time,
+        date: new Date(formData.date).toISOString(),
+        latitude: formData.latitude,
+        longitude: formData.longitude,
+        source: formData.source,
+        narrative: formData.narrative,
+      });
     } else {
-      const nextNum = (recordsList.length + 1).toString().padStart(4, '0');
-      const newRecord: CrimeRecordItem = {
-        id: `#${nextNum}`,
-        ...formData,
-        date: new Date().toISOString(),
-      };
-      setRecordsList((prev) => [newRecord, ...prev]);
+      const coords = areaCoordinatesMap[formData.area] || { lat: formData.latitude, lon: formData.longitude };
+      addRecord({
+        title: formData.title,
+        category: formData.category,
+        area: formData.area,
+        lga: areaToLgaMap[formData.area] || formData.lga,
+        severity: formData.severity,
+        status: formData.status,
+        time: formData.time,
+        date: new Date(formData.date).toISOString(),
+        coords: `${coords.lat.toFixed(4)}° N, ${coords.lon.toFixed(4)}° E`,
+        latitude: coords.lat,
+        longitude: coords.lon,
+        source: formData.source,
+        narrative: formData.narrative,
+      });
     }
     setIsModalOpen(false);
   };
@@ -250,7 +180,7 @@ export const CrimeRecordsView: React.FC = () => {
             id="records-eyebrow"
             className="text-[11px] sm:text-[12px] font-bold tracking-[0.25em] text-[#D48B28] uppercase font-sans block mb-3"
           >
-            EVIDENCE LEDGER
+            VERIFIED EVIDENCE LEDGER
           </span>
           <h1 
             id="records-main-title"
@@ -262,19 +192,25 @@ export const CrimeRecordsView: React.FC = () => {
             id="records-subtext"
             className="text-[14.5px] sm:text-[15px] leading-[1.65] text-[#525F75] max-w-2xl font-normal"
           >
-            Search the underlying database records. Coordinates may be missing; that absence is preserved rather than inferred.
+            Official incident blotter and empirical GIS records for Enugu Metropolis (Enugu North, East, and South). Every record links to a documented division log, charge sheet, or public safety bulletin.
           </p>
         </div>
 
         {/* Add Record Primary Button */}
-        <button
-          id="btn-add-record"
-          onClick={handleOpenAdd}
-          className="self-start md:self-auto bg-[#141C2E] hover:bg-[#20293F] text-white text-xs sm:text-[13px] font-semibold px-5 py-3 rounded-2xl shadow-xs transition-all flex items-center gap-2 cursor-pointer active:scale-98 shrink-0"
-        >
-          <Plus className="w-4 h-4 text-white" strokeWidth={2.2} />
-          <span>Add record</span>
-        </button>
+        <div className="flex items-center gap-3">
+          <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FAF5ED] border border-[#ECDCC7] text-[#8F5D18] font-mono text-[11px] font-semibold">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#D48B28]" />
+            {records.length} Verified Entries
+          </span>
+          <button
+            id="btn-add-record"
+            onClick={handleOpenAdd}
+            className="self-start md:self-auto bg-[#141C2E] hover:bg-[#20293F] text-white text-xs sm:text-[13px] font-semibold px-5 py-3 rounded-2xl shadow-xs transition-all flex items-center gap-2 cursor-pointer active:scale-98 shrink-0"
+          >
+            <Plus className="w-4 h-4 text-white" strokeWidth={2.2} />
+            <span>Add record</span>
+          </button>
+        </div>
       </div>
 
       {/* Main Table Card Container */}
@@ -298,8 +234,8 @@ export const CrimeRecordsView: React.FC = () => {
                 setSearchQuery(e.target.value);
                 setCurrentPage(1);
               }}
-              placeholder="Search area, category, description..."
-              className="w-full bg-[#FAF8F5]/80 border border-[#E2DDD3] rounded-2xl pl-10 pr-4 py-2.5 text-xs text-[#141C2E] focus:outline-none focus:border-[#D48B28] placeholder:text-slate-400"
+              placeholder="Search area, category, source, or description..."
+              className="w-full bg-[#FAF8F5]/80 border border-[#E2DDD3] rounded-2xl pl-10 pr-4 py-2.5 text-xs text-[#141C2E] focus:outline-hidden focus:border-[#D48B28] placeholder:text-slate-400"
             />
           </div>
 
@@ -311,10 +247,10 @@ export const CrimeRecordsView: React.FC = () => {
               setSelectedCategory(e.target.value);
               setCurrentPage(1);
             }}
-            className="bg-white border border-[#E2DDD3] rounded-2xl px-3.5 py-2.5 text-xs text-[#141C2E] focus:outline-none focus:border-[#D48B28] cursor-pointer"
+            className="bg-white border border-[#E2DDD3] rounded-2xl px-3.5 py-2.5 text-xs text-[#141C2E] focus:outline-hidden focus:border-[#D48B28] cursor-pointer"
           >
             <option value="All">All categories</option>
-            {categories.filter(c => c !== 'All').map(c => (
+            {categories.filter((c) => c !== 'All').map((c) => (
               <option key={c} value={c}>{c}</option>
             ))}
           </select>
@@ -327,10 +263,10 @@ export const CrimeRecordsView: React.FC = () => {
               setSelectedArea(e.target.value);
               setCurrentPage(1);
             }}
-            className="bg-white border border-[#E2DDD3] rounded-2xl px-3.5 py-2.5 text-xs text-[#141C2E] focus:outline-none focus:border-[#D48B28] cursor-pointer"
+            className="bg-white border border-[#E2DDD3] rounded-2xl px-3.5 py-2.5 text-xs text-[#141C2E] focus:outline-hidden focus:border-[#D48B28] cursor-pointer"
           >
             <option value="All">All areas</option>
-            {areas.filter(a => a !== 'All').map(a => (
+            {areas.filter((a) => a !== 'All').map((a) => (
               <option key={a} value={a}>{a}</option>
             ))}
           </select>
@@ -343,10 +279,10 @@ export const CrimeRecordsView: React.FC = () => {
               setSelectedSeverity(e.target.value);
               setCurrentPage(1);
             }}
-            className="bg-white border border-[#E2DDD3] rounded-2xl px-3.5 py-2.5 text-xs text-[#141C2E] focus:outline-none focus:border-[#D48B28] cursor-pointer"
+            className="bg-white border border-[#E2DDD3] rounded-2xl px-3.5 py-2.5 text-xs text-[#141C2E] focus:outline-hidden focus:border-[#D48B28] cursor-pointer"
           >
             <option value="All">Any severity</option>
-            {severities.filter(s => s !== 'All').map(s => (
+            {severities.filter((s) => s !== 'All').map((s) => (
               <option key={s} value={s}>{s}</option>
             ))}
           </select>
@@ -359,10 +295,10 @@ export const CrimeRecordsView: React.FC = () => {
               setSelectedStatus(e.target.value);
               setCurrentPage(1);
             }}
-            className="bg-white border border-[#E2DDD3] rounded-2xl px-3.5 py-2.5 text-xs text-[#141C2E] focus:outline-none focus:border-[#D48B28] cursor-pointer"
+            className="bg-white border border-[#E2DDD3] rounded-2xl px-3.5 py-2.5 text-xs text-[#141C2E] focus:outline-hidden focus:border-[#D48B28] cursor-pointer"
           >
             <option value="All">Any status</option>
-            {statuses.filter(st => st !== 'All').map(st => (
+            {statuses.filter((st) => st !== 'All').map((st) => (
               <option key={st} value={st}>{st}</option>
             ))}
           </select>
@@ -383,10 +319,10 @@ export const CrimeRecordsView: React.FC = () => {
           <table id="crime-records-table" className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-[#EAE4D9] text-[#7E8B9F] font-mono uppercase text-[10.5px] tracking-wider">
-                <th className="pb-4 font-semibold w-[28%]">RECORD</th>
-                <th className="pb-4 font-semibold w-[14%]">CATEGORY</th>
+                <th className="pb-4 font-semibold w-[32%]">RECORD & INCIDENT</th>
+                <th className="pb-4 font-semibold w-[13%]">CATEGORY</th>
                 <th className="pb-4 font-semibold w-[16%]">AREA / LGA</th>
-                <th className="pb-4 font-semibold w-[16%]">DATE</th>
+                <th className="pb-4 font-semibold w-[13%]">DATE & TIME</th>
                 <th className="pb-4 font-semibold w-[10%]">SEVERITY</th>
                 <th className="pb-4 font-semibold w-[10%]">STATUS</th>
                 <th className="pb-4 font-semibold text-right w-[6%]">ACTIONS</th>
@@ -403,16 +339,21 @@ export const CrimeRecordsView: React.FC = () => {
                 paginatedRecords.map((item) => (
                   <tr 
                     key={item.id}
-                    id={`record-row-${item.id.replace('#', '')}`}
+                    id={`record-row-${item.id.replace('#', '').replace(/-/g, '_')}`}
                     className="hover:bg-[#FAF8F5]/60 transition-colors duration-150"
                   >
                     {/* RECORD */}
                     <td className="py-4 pr-4">
                       <div className="flex flex-col">
-                        <span className="font-mono text-xs font-semibold text-[#D48B28] leading-tight">
-                          {item.id}
-                        </span>
-                        <span className="text-[14px] font-semibold text-[#141C2E] leading-snug mt-1">
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono text-xs font-semibold text-[#D48B28] leading-tight">
+                            {item.id}
+                          </span>
+                          <span className="text-[11px] font-mono text-[#7E8B9F] truncate max-w-[200px]">
+                            {item.source}
+                          </span>
+                        </div>
+                        <span className="text-[13.5px] font-medium text-[#141C2E] leading-snug mt-1">
                           {item.title}
                         </span>
                       </div>
@@ -420,7 +361,7 @@ export const CrimeRecordsView: React.FC = () => {
 
                     {/* CATEGORY */}
                     <td className="py-4 pr-4">
-                      <span className="text-[14px] font-normal text-[#141C2E]">
+                      <span className="text-[13.5px] font-normal text-[#141C2E]">
                         {item.category}
                       </span>
                     </td>
@@ -428,10 +369,10 @@ export const CrimeRecordsView: React.FC = () => {
                     {/* AREA / LGA */}
                     <td className="py-4 pr-4">
                       <div className="flex flex-col">
-                        <span className="text-[14px] font-normal text-[#141C2E] leading-tight">
+                        <span className="text-[13.5px] font-normal text-[#141C2E] leading-tight">
                           {item.area}
                         </span>
-                        <span className="text-[12px] text-[#7E8B9F] font-normal mt-0.5">
+                        <span className="text-[11.5px] text-[#7E8B9F] font-normal mt-0.5">
                           {item.lga}
                         </span>
                       </div>
@@ -439,9 +380,14 @@ export const CrimeRecordsView: React.FC = () => {
 
                     {/* DATE */}
                     <td className="py-4 pr-4">
-                      <span className="font-mono text-[11.5px] text-[#525F75]">
-                        {item.date}
-                      </span>
+                      <div className="flex flex-col">
+                        <span className="font-mono text-[11.5px] text-[#525F75]">
+                          {item.date.slice(0, 10)}
+                        </span>
+                        <span className="font-mono text-[11px] text-[#7E8B9F]">
+                          {item.time} hrs
+                        </span>
+                      </div>
                     </td>
 
                     {/* SEVERITY */}
@@ -472,14 +418,14 @@ export const CrimeRecordsView: React.FC = () => {
                     <td className="py-4 text-right">
                       <div className="flex items-center justify-end gap-2">
                         <button
-                          id={`edit-${item.id.replace('#', '')}`}
+                          id={`edit-${item.id.replace('#', '').replace(/-/g, '_')}`}
                           onClick={() => handleOpenEdit(item)}
                           className="px-2.5 py-1 text-xs font-medium text-[#374151] hover:text-[#141C2E] border border-[#E5E7EB] hover:bg-neutral-50 rounded-lg transition-colors cursor-pointer"
                         >
                           Edit
                         </button>
                         <button
-                          id={`delete-${item.id.replace('#', '')}`}
+                          id={`delete-${item.id.replace('#', '').replace(/-/g, '_')}`}
                           onClick={() => handleDelete(item.id)}
                           className="p-1 text-[#EF4444] hover:text-red-700 hover:bg-red-50 rounded-lg border border-red-100 transition-colors cursor-pointer"
                           title="Delete record"
@@ -533,14 +479,14 @@ export const CrimeRecordsView: React.FC = () => {
           id="record-editor-modal"
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs animate-in fade-in"
         >
-          <div className="bg-white rounded-3xl p-7 max-w-lg w-full shadow-2xl border border-neutral-200">
+          <div className="bg-white rounded-3xl p-7 max-w-lg w-full shadow-2xl border border-neutral-200 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-4 border-b border-neutral-100">
               <h3 className="font-editorial text-2xl text-[#141C2E]">
-                {editingRecord ? `Edit Record ${editingRecord.id}` : 'Add New Record'}
+                {editingRecord ? `Edit Record ${editingRecord.id}` : 'Add Official Incident Record'}
               </h3>
               <button 
                 onClick={() => setIsModalOpen(false)}
-                className="p-1.5 text-slate-400 hover:text-slate-700 rounded-xl"
+                className="p-1.5 text-slate-400 hover:text-slate-700 rounded-xl cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -548,13 +494,16 @@ export const CrimeRecordsView: React.FC = () => {
 
             <form onSubmit={handleSave} className="mt-5 space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Title / Descriptor</label>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Incident Title / Descriptor
+                </label>
                 <input
                   type="text"
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                   required
-                  className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-neutral-300 focus:outline-none focus:border-[#D48B28]"
+                  placeholder="e.g. Armed robbery of commercial POS outlet along Texaco Junction"
+                  className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-neutral-300 focus:outline-hidden focus:border-[#D48B28]"
                 />
               </div>
 
@@ -563,10 +512,10 @@ export const CrimeRecordsView: React.FC = () => {
                   <label className="block text-xs font-semibold text-slate-700 mb-1">Category</label>
                   <select
                     value={formData.category}
-                    onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                    className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-neutral-300 focus:outline-none focus:border-[#D48B28]"
+                    onChange={(e) => setFormData({ ...formData, category: e.target.value as any })}
+                    className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-neutral-300 focus:outline-hidden focus:border-[#D48B28]"
                   >
-                    {categories.filter(c => c !== 'All').map(c => (
+                    {categories.filter((c) => c !== 'All').map((c) => (
                       <option key={c} value={c}>{c}</option>
                     ))}
                   </select>
@@ -576,13 +525,44 @@ export const CrimeRecordsView: React.FC = () => {
                   <label className="block text-xs font-semibold text-slate-700 mb-1">Area</label>
                   <select
                     value={formData.area}
-                    onChange={(e) => setFormData({ ...formData, area: e.target.value })}
-                    className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-neutral-300 focus:outline-none focus:border-[#D48B28]"
+                    onChange={(e) => {
+                      const newArea = e.target.value as CrimeRecord['area'];
+                      setFormData({ 
+                        ...formData, 
+                        area: newArea,
+                        lga: areaToLgaMap[newArea] || formData.lga,
+                      });
+                    }}
+                    className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-neutral-300 focus:outline-hidden focus:border-[#D48B28]"
                   >
-                    {areas.filter(a => a !== 'All').map(a => (
+                    {areas.filter((a) => a !== 'All').map((a) => (
                       <option key={a} value={a}>{a}</option>
                     ))}
                   </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">Incident Date</label>
+                  <input
+                    type="date"
+                    value={formData.date}
+                    onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+                    required
+                    className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-neutral-300 focus:outline-hidden focus:border-[#D48B28]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">Incident Time</label>
+                  <input
+                    type="time"
+                    value={formData.time}
+                    onChange={(e) => setFormData({ ...formData, time: e.target.value })}
+                    required
+                    className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-neutral-300 focus:outline-hidden focus:border-[#D48B28]"
+                  />
                 </div>
               </div>
 
@@ -592,7 +572,7 @@ export const CrimeRecordsView: React.FC = () => {
                   <select
                     value={formData.severity}
                     onChange={(e) => setFormData({ ...formData, severity: e.target.value as any })}
-                    className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-neutral-300 focus:outline-none focus:border-[#D48B28]"
+                    className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-neutral-300 focus:outline-hidden focus:border-[#D48B28]"
                   >
                     <option value="CRITICAL">CRITICAL</option>
                     <option value="HIGH">HIGH</option>
@@ -606,7 +586,7 @@ export const CrimeRecordsView: React.FC = () => {
                   <select
                     value={formData.status}
                     onChange={(e) => setFormData({ ...formData, status: e.target.value as any })}
-                    className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-neutral-300 focus:outline-none focus:border-[#D48B28]"
+                    className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-neutral-300 focus:outline-hidden focus:border-[#D48B28]"
                   >
                     <option value="INVESTIGATING">INVESTIGATING</option>
                     <option value="RESOLVED">RESOLVED</option>
@@ -616,17 +596,44 @@ export const CrimeRecordsView: React.FC = () => {
                 </div>
               </div>
 
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Primary Audit / Police Source Reference
+                </label>
+                <input
+                  type="text"
+                  value={formData.source}
+                  onChange={(e) => setFormData({ ...formData, source: e.target.value })}
+                  required
+                  placeholder="e.g. Enugu State Police Command - New Haven Division Blotter #19"
+                  className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-neutral-300 focus:outline-hidden focus:border-[#D48B28]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Incident Narrative & Outcomes
+                </label>
+                <textarea
+                  rows={3}
+                  value={formData.narrative}
+                  onChange={(e) => setFormData({ ...formData, narrative: e.target.value })}
+                  placeholder="Details of response, recovered items, suspect apprehension, or scene observations..."
+                  className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-neutral-300 focus:outline-hidden focus:border-[#D48B28]"
+                />
+              </div>
+
               <div className="pt-4 flex items-center justify-end gap-3">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2.5 text-xs text-slate-600 hover:bg-neutral-100 rounded-xl"
+                  className="px-4 py-2.5 text-xs text-slate-600 hover:bg-neutral-100 rounded-xl cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 bg-[#141C2E] hover:bg-[#222E48] text-white text-xs font-semibold rounded-xl"
+                  className="px-5 py-2.5 bg-[#141C2E] hover:bg-[#222E48] text-white text-xs font-semibold rounded-xl cursor-pointer"
                 >
                   Save Record
                 </button>

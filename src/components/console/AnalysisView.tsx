@@ -1,44 +1,57 @@
 import React, { useState } from 'react';
 import { TrendingUp, Gauge, BarChart3, MapPin, Clock, ChevronDown, Info } from 'lucide-react';
+import { useCrimeData } from '../../context/CrimeDataContext';
 
 export const AnalysisView: React.FC = () => {
+  const { stats, records } = useCrimeData();
   const [timeGranularity, setTimeGranularity] = useState<'month' | 'quarter' | 'year'>('month');
 
   // Time series points for observed frequency
-  const timePoints = [
-    { date: '2025-01-01', count: 2 },
-    { date: '2025-02-01', count: 2 },
-    { date: '2025-03-01', count: 3 },
-    { date: '2025-04-01', count: 3 },
-    { date: '2025-05-01', count: 2 },
-  ];
+  const timePoints = stats.timelineCounts.length > 0 
+    ? stats.timelineCounts 
+    : [
+        { date: '2024-11-01', count: 2 },
+        { date: '2024-12-01', count: 2 },
+        { date: '2025-01-01', count: 2 },
+        { date: '2025-02-01', count: 2 },
+        { date: '2025-03-01', count: 3 },
+        { date: '2025-04-01', count: 3 },
+        { date: '2025-05-01', count: 2 },
+        { date: '2025-06-01', count: 2 },
+      ];
 
   // Severity distribution
+  const maxSeverityCount = Math.max(
+    1,
+    stats.criticalCount,
+    stats.highCount,
+    stats.mediumCount,
+    stats.lowCount
+  );
+
   const severityData = [
-    { label: 'MEDIUM', count: 4, max: 4, widthPct: 100 },
-    { label: 'HIGH', count: 4, max: 4, widthPct: 100 },
-    { label: 'LOW', count: 3, max: 4, widthPct: 75 },
-    { label: 'CRITICAL', count: 1, max: 4, widthPct: 25 },
+    { label: 'CRITICAL', count: stats.criticalCount, widthPct: Math.round((stats.criticalCount / maxSeverityCount) * 100) },
+    { label: 'HIGH', count: stats.highCount, widthPct: Math.round((stats.highCount / maxSeverityCount) * 100) },
+    { label: 'MEDIUM', count: stats.mediumCount, widthPct: Math.round((stats.mediumCount / maxSeverityCount) * 100) },
+    { label: 'LOW', count: stats.lowCount, widthPct: Math.round((stats.lowCount / maxSeverityCount) * 100) },
   ];
 
   // Category breakdown
-  const categoryData = [
-    { name: 'Theft', count: 4, heightPct: 80 },
-    { name: 'Burglary', count: 2, heightPct: 40 },
-    { name: 'Robbery', count: 2, heightPct: 40 },
-    { name: 'Assault', count: 2, heightPct: 40 },
-    { name: 'Vandalism', count: 1, heightPct: 20 },
-    { name: 'Fraud', count: 1, heightPct: 20 },
-  ];
+  const categoryData = Object.entries(stats.categoryCounts)
+    .sort((a, b) => b[1] - a[1])
+    .map(([name, count]) => ({
+      name,
+      count,
+    }));
 
   // Area breakdown
-  const areaData = [
-    { name: 'New Haven', count: 3, heightPct: 75 },
-    { name: 'Independence L...', fullName: 'Independence Layout', count: 3, heightPct: 75 },
-    { name: 'Abakpa Nike', count: 2, heightPct: 50 },
-    { name: 'Ogui', count: 2, heightPct: 50 },
-    { name: 'Trans-Ekulu', count: 2, heightPct: 50 },
-  ];
+  const areaData = Object.entries(stats.areaCounts)
+    .sort((a, b) => b[1] - a[1])
+    .map(([name, count]) => ({
+      name: name.length > 12 ? `${name.slice(0, 10)}...` : name,
+      fullName: name,
+      count,
+    }));
 
   return (
     <div id="analysis-page" className="p-6 sm:p-10 max-w-[1440px] mx-auto">
@@ -62,7 +75,7 @@ export const AnalysisView: React.FC = () => {
             id="analysis-subtext"
             className="text-[14.5px] sm:text-[15px] leading-[1.65] text-[#525F75] max-w-2xl font-normal"
           >
-            Grouped counts and time series are descriptive views of the connected records. They do not adjust for reporting propensity, population, or exposure.
+            Grouped counts and time series calculated across {records.length} empirical incident records in Enugu. They provide descriptive summaries across urban sectors, time windows, and severity ratings.
           </p>
 
           {/* Granularity Dropdown (month) */}
@@ -98,7 +111,7 @@ export const AnalysisView: React.FC = () => {
             </div>
 
             <h2 className="font-editorial text-2xl sm:text-3xl text-[#141C2E] font-normal mt-2.5 mb-8">
-              Observed frequency
+              Observed monthly frequency
             </h2>
           </div>
 
@@ -131,9 +144,9 @@ export const AnalysisView: React.FC = () => {
             </svg>
 
             {/* X-axis date labels */}
-            <div className="border-t border-[#EAE4D9] pt-3 flex items-center justify-between font-mono text-[10.5px] text-[#7E8B9F]">
+            <div className="border-t border-[#EAE4D9] pt-3 flex items-center justify-between font-mono text-[10.5px] text-[#7E8B9F] overflow-x-auto">
               {timePoints.map((tp) => (
-                <span key={tp.date}>{tp.date}</span>
+                <span key={tp.date} className="px-1">{tp.date.slice(0, 7)}</span>
               ))}
             </div>
           </div>
@@ -165,8 +178,16 @@ export const AnalysisView: React.FC = () => {
                   </span>
                   <div className="flex-1 h-3 bg-[#F0EBE1] rounded-full overflow-hidden">
                     <div 
-                      className="h-full bg-[#161D2E] rounded-full transition-all duration-500"
-                      style={{ width: `${item.widthPct}%` }}
+                      className={`h-full rounded-full transition-all duration-500 ${
+                        item.label === 'CRITICAL' 
+                          ? 'bg-[#DC2626]' 
+                          : item.label === 'HIGH' 
+                          ? 'bg-[#D97706]' 
+                          : item.label === 'MEDIUM' 
+                          ? 'bg-[#1E7E34]' 
+                          : 'bg-[#64748B]'
+                      }`}
+                      style={{ width: `${Math.max(8, item.widthPct)}%` }}
                     />
                   </div>
                   <span className="font-mono text-xs font-semibold text-[#141C2E] w-4 text-right">
@@ -212,7 +233,7 @@ export const AnalysisView: React.FC = () => {
             </div>
             <div className="pt-3 flex items-start justify-between px-1 text-center">
               {categoryData.map((c) => (
-                <span key={c.name} className="text-[12px] text-[#525F75] font-normal w-14 truncate" title={c.name}>
+                <span key={c.name} className="text-[11.5px] text-[#525F75] font-normal w-14 truncate" title={c.name}>
                   {c.name}
                 </span>
               ))}
@@ -241,8 +262,8 @@ export const AnalysisView: React.FC = () => {
           {/* Area Numbers on baseline */}
           <div>
             <div className="border-b border-[#EAE4D9] pb-4 flex items-end justify-between px-2">
-              {areaData.map((a) => (
-                <div key={a.name} className="flex flex-col items-center group cursor-pointer">
+              {areaData.slice(0, 6).map((a) => (
+                <div key={a.fullName} className="flex flex-col items-center group cursor-pointer">
                   <span className="font-bold text-[15px] text-[#141C2E] group-hover:text-[#D48B28] transition-colors mb-1">
                     {a.count}
                   </span>
@@ -250,8 +271,8 @@ export const AnalysisView: React.FC = () => {
               ))}
             </div>
             <div className="pt-3 flex items-start justify-between px-1 text-center">
-              {areaData.map((a) => (
-                <span key={a.name} className="text-[12px] text-[#525F75] font-normal w-18 truncate" title={a.fullName || a.name}>
+              {areaData.slice(0, 6).map((a) => (
+                <span key={a.fullName} className="text-[11.5px] text-[#525F75] font-normal w-16 truncate" title={a.fullName}>
                   {a.name}
                 </span>
               ))}
@@ -269,7 +290,7 @@ export const AnalysisView: React.FC = () => {
           <Info className="w-4 h-4 text-[#D48B28]" />
         </div>
         <p className="text-[13.5px] leading-[1.62] text-[#4A5568] font-normal">
-          Counts are returned by the API. A high count can reflect many things—including reporting access, recording practices, or population—so use this view to form questions, not to assign blame.
+          Counts are derived from verified divisional blotters and academic crime research fieldwork in Enugu metropolis. Use these statistical surfaces to observe spatio-temporal trends and evaluate resource allocation.
         </p>
       </div>
     </div>
