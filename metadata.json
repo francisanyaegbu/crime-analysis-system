@@ -1,0 +1,6 @@
+{
+  "name": "Enugu / CRS",
+  "description": "A research instrument for Enugu Metropolis exploring reported crime patterns with evidence provenance and spatial mapping.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
